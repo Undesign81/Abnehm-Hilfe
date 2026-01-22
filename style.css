@@ -1,0 +1,331 @@
+:root{
+  --bg: #0b0f17;
+  --card: rgba(255,255,255,0.06);
+  --card2: rgba(255,255,255,0.08);
+  --text: #e7eaf0;
+  --muted: rgba(231,234,240,0.65);
+  --border: rgba(255,255,255,0.12);
+  --accent: #5eead4;
+  --danger: #fb7185;
+  --radius: 18px;
+  --shadow: 0 18px 45px rgba(0,0,0,0.35);
+  --maxw: 720px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background: radial-gradient(900px 600px at 20% -10%, rgba(94,234,212,0.18), transparent 60%),
+              radial-gradient(900px 600px at 90% 10%, rgba(59,130,246,0.15), transparent 60%),
+              var(--bg);
+  color: var(--text);
+}
+
+.app{
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  padding: 18px 14px 22px;
+}
+
+.top{
+  max-width: var(--maxw);
+  width:100%;
+  margin: 0 auto 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding: 6px 2px;
+}
+
+.title{
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+}
+.subtitle{
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.iconBtn{
+  height: 44px;
+  width: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  font-size: 18px;
+  cursor:pointer;
+}
+.iconBtn:active{ transform: scale(0.98); }
+
+.card{
+  max-width: var(--maxw);
+  width:100%;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+/* ===== Tagesnavigation ===== */
+.dayNav{
+  display:grid;
+  grid-template-columns: 52px 1fr 52px;
+  gap: 10px;
+  align-items:center;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.05);
+  padding: 10px;
+}
+
+.navBtn{
+  height: 46px;
+  width: 46px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.18);
+  color: var(--text);
+  font-size: 22px;
+  cursor:pointer;
+}
+.navBtn:active{ transform: scale(0.99); }
+
+.dayNavCenter{
+  display:flex;
+  flex-direction:column;
+  gap: 4px;
+  align-items:center;
+  text-align:center;
+}
+.dayTitle{
+  font-weight: 850;
+  letter-spacing: 0.2px;
+}
+.daySub{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.chip{
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(94,234,212,0.35);
+  background: rgba(94,234,212,0.12);
+  color: var(--text);
+  cursor:pointer;
+  font-weight: 750;
+  font-size: 12px;
+}
+.chip:active{ transform: scale(0.99); }
+
+.dayPickerRow{
+  margin-top: 10px;
+  display:flex;
+  gap: 10px;
+  align-items:center;
+}
+.smallLabel{
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.pill{
+  flex: 1;
+  min-width: 160px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  padding: 12px;
+}
+.pillLabel{ font-size: 12px; color: var(--muted); }
+.pillValue{ font-size: 20px; font-weight: 800; margin-top: 6px; }
+
+.divider{
+  height:1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+
+.grid2{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 720px){
+  .grid2{ grid-template-columns: 1fr 1fr; }
+}
+
+.panel{
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.05);
+  padding: 12px;
+}
+
+.panelTitle{
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  margin-bottom: 10px;
+}
+
+.field{ margin-bottom: 10px; }
+label{
+  display:block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+input, select{
+  width:100%;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.25);
+  color: var(--text);
+  padding: 10px 12px;
+  outline:none;
+}
+input::placeholder{ color: rgba(231,234,240,0.40); }
+
+.inline{
+  display:flex;
+  gap:10px;
+}
+.inline input{ flex: 1; }
+.inline select{ width: 170px; }
+
+.hint{
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.btn{
+  width:100%;
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid rgba(94,234,212,0.35);
+  background: rgba(94,234,212,0.16);
+  color: var(--text);
+  font-weight: 800;
+  cursor:pointer;
+}
+.btn:active{ transform: scale(0.99); }
+
+.btn.secondary{
+  border-color: rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.06);
+}
+
+.miniNote{
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  min-height: 16px;
+}
+
+.list{
+  display:flex;
+  flex-direction:column;
+  gap: 8px;
+}
+
+.item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  padding: 10px 10px;
+}
+.itemLeft{
+  display:flex;
+  flex-direction:column;
+  gap: 2px;
+}
+.itemName{ font-weight: 750; }
+.itemMeta{ font-size: 12px; color: var(--muted); }
+
+.itemRight{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+.kcal{
+  font-weight: 900;
+}
+.del{
+  height: 36px;
+  width: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(251,113,133,0.35);
+  background: rgba(251,113,133,0.12);
+  color: var(--text);
+  cursor:pointer;
+}
+
+.empty{
+  color: var(--muted);
+  font-size: 13px;
+  padding: 6px 2px;
+}
+
+.tip{
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(231,234,240,0.85);
+  border: 1px dashed rgba(255,255,255,0.22);
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(0,0,0,0.18);
+}
+
+.foot{
+  max-width: var(--maxw);
+  width:100%;
+  margin: 10px auto 0;
+  color: rgba(231,234,240,0.55);
+  font-size: 12px;
+  text-align:center;
+}
+
+/* Chart */
+.chartHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.chartMeta{
+  font-size: 12px;
+  color: var(--muted);
+}
+canvas{
+  width: 100%;
+  height: 240px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.18);
+}

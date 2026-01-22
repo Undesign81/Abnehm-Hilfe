@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Abnehm Tracker</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="title">Abnehm Tracker</div>
+        <div class="subtitle" id="dateLabel"></div>
+      </div>
+
+      <button class="iconBtn" id="resetBtn" title="Alles zurücksetzen" aria-label="Alles zurücksetzen">
+        ⟲
+      </button>
+    </header>
+
+    <main class="card">
+
+      <!-- Tagesnavigation -->
+      <section class="dayNav">
+        <button class="navBtn" id="prevDayBtn" aria-label="Vorheriger Tag">‹</button>
+
+        <div class="dayNavCenter">
+          <div class="dayTitle" id="selectedDayTitle">–</div>
+          <div class="daySub">
+            <span id="selectedDaySub">–</span>
+            <button class="chip" id="goTodayBtn">Heute</button>
+          </div>
+        </div>
+
+        <button class="navBtn" id="nextDayBtn" aria-label="Nächster Tag">›</button>
+      </section>
+
+      <section class="dayPickerRow">
+        <label class="smallLabel" for="dayPicker">Datum wählen</label>
+        <input id="dayPicker" type="date">
+      </section>
+
+      <section class="divider"></section>
+
+      <!-- Überblick (für den ausgewählten Tag!) -->
+      <section class="row">
+        <div class="pill">
+          <div class="pillLabel">Kalorienziel</div>
+          <div class="pillValue" id="goalKcal">–</div>
+        </div>
+        <div class="pill">
+          <div class="pillLabel">Gegessen</div>
+          <div class="pillValue" id="eatenKcal">0</div>
+        </div>
+        <div class="pill">
+          <div class="pillLabel">Übrig</div>
+          <div class="pillValue" id="leftKcal">–</div>
+        </div>
+      </section>
+
+      <section class="divider"></section>
+
+      <!-- Gewicht + Trend -->
+      <section class="grid2">
+        <div class="panel">
+          <div class="panelTitle">⚖️ Gewicht (täglich)</div>
+
+          <div class="field">
+            <label>Gewicht für diesen Tag (kg)</label>
+            <input id="weightDayInput" type="number" min="35" max="300" step="0.1" placeholder="z.B. 112,0">
+            <div class="hint">Tipp: morgens nach dem Aufstehen ist am vergleichbarsten.</div>
+          </div>
+
+          <button class="btn secondary" id="saveWeightDayBtn">Gewicht speichern</button>
+          <div class="miniNote" id="weightDayInfo"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panelTitle">📈 Gewichtsentwicklung</div>
+
+          <div class="chartHeader">
+            <select id="chartRange">
+              <option value="14">Letzte 14 Tage</option>
+              <option value="30" selected>Letzte 30 Tage</option>
+              <option value="90">Letzte 90 Tage</option>
+            </select>
+            <div class="chartMeta" id="chartMeta">–</div>
+          </div>
+
+          <canvas id="weightChart" width="680" height="260" aria-label="Gewichtsverlauf"></canvas>
+          <div class="hint">Zeigt nur Tage, an denen du ein Gewicht eingetragen hast.</div>
+        </div>
+      </section>
+
+      <section class="divider"></section>
+
+      <!-- Essen + Schritte -->
+      <section class="grid2">
+        <div class="panel">
+          <div class="panelTitle">🍔 Essen eintragen</div>
+
+          <div class="field">
+            <label>Lebensmittel (Text)</label>
+            <input id="foodText" type="text" placeholder="z.B. Döner, Hamburger, Cola 0,5l" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label>Menge</label>
+            <div class="inline">
+              <input id="foodQty" type="number" min="0" step="0.1" value="1">
+              <select id="foodUnit">
+                <option value="portion">Portion(en)</option>
+                <option value="g">Gramm</option>
+                <option value="ml">Milliliter</option>
+              </select>
+            </div>
+            <div class="hint">
+              Tipp: Bei „Döner“ → Portion(en). Bei „Reis“ → Gramm. Bei „Cola“ → ml.
+            </div>
+          </div>
+
+          <button class="btn" id="addFoodBtn">Eintragen</button>
+
+          <div class="miniNote" id="foodInfo"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panelTitle">👟 Schritte (manuell)</div>
+
+          <div class="field">
+            <label>Schritte für diesen Tag</label>
+            <input id="stepsInput" type="number" min="0" step="1" placeholder="z.B. 6500">
+            <div class="hint">
+              iPhone-PWA kann Schritte nicht automatisch aus Apple Health lesen – hier einfach eintragen.
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Schrittziel</label>
+            <input id="stepsGoalInput" type="number" min="0" step="500" placeholder="z.B. 8000">
+          </div>
+
+          <button class="btn secondary" id="saveStepsBtn">Speichern</button>
+
+          <div class="miniNote" id="stepsInfo"></div>
+        </div>
+      </section>
+
+      <section class="divider"></section>
+
+      <!-- Tagesliste -->
+      <section class="panel">
+        <div class="panelTitle">📋 Einträge (gewählter Tag)</div>
+        <div class="list" id="dayList"></div>
+        <div class="empty" id="emptyDay">Noch nichts eingetragen.</div>
+      </section>
+
+      <section class="divider"></section>
+
+      <!-- Profil + Tip -->
+      <section class="grid2">
+        <div class="panel">
+          <div class="panelTitle">⚙️ Profil</div>
+
+          <div class="grid2">
+            <div class="field">
+              <label>Alter</label>
+              <input id="age" type="number" min="10" max="120" placeholder="z.B. 30">
+            </div>
+            <div class="field">
+              <label>Geschlecht</label>
+              <select id="sex">
+                <option value="m">m</option>
+                <option value="w">w</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label>Größe (cm)</label>
+              <input id="height" type="number" min="120" max="230" placeholder="z.B. 185">
+            </div>
+            <div class="field">
+              <label>Gewicht (kg)</label>
+              <input id="weight" type="number" min="35" max="300" step="0.1" placeholder="z.B. 112">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Abnehmtempo</label>
+            <select id="pace">
+              <option value="slow">Langsam (≈ -0,25 kg/Woche)</option>
+              <option value="normal" selected>Normal (≈ -0,5 kg/Woche)</option>
+              <option value="fast">Etwas schneller (≈ -0,75 kg/Woche)</option>
+            </select>
+            <div class="hint">Wir berechnen daraus dein Kalorienziel (sicher & realistisch).</div>
+          </div>
+
+          <button class="btn secondary" id="saveProfileBtn">Profil speichern</button>
+          <div class="miniNote" id="profileInfo"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panelTitle">💡 Tipp des Tages</div>
+          <div class="tip" id="tipBox"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="foot">
+      Offline-PWA • Daten bleiben auf deinem iPhone
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
