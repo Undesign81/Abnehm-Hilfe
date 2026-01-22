@@ -6,7 +6,7 @@ if ("serviceWorker" in navigator) {
 }
 
 /* ====== Storage ====== */
-const STORAGE_KEY = "abnehm_app_v3";
+const STORAGE_KEY = "abnehm_app_v4";
 
 function loadState() {
   try {
@@ -163,9 +163,7 @@ function estimateKcalOffline(name, qty, unit) {
   return { kcal: Math.round((found.kcal || 400) * qty), note: "Schätzung aus Offline-Liste." };
 }
 
-/* ====== OpenFoodFacts (Online) ======
-   Wir holen pro 100g/100ml oder pro Portion (serving) wenn vorhanden.
-*/
+/* ====== OpenFoodFacts (Online) ====== */
 function isOnline() {
   return navigator.onLine;
 }
@@ -175,7 +173,6 @@ function normalizeText(s) {
 }
 
 function parseServingSizeToGorML(servingSize) {
-  // Beispiele: "30 g", "250ml", "1 sachet (15 g)"
   const s = (servingSize || "").toLowerCase();
   const m = s.match(/(\d+([.,]\d+)?)\s*(g|ml)\b/);
   if (!m) return null;
@@ -186,19 +183,15 @@ function parseServingSizeToGorML(servingSize) {
 
 function getKcalPer100(product) {
   const n = product?.nutriments || {};
-  // bevorzugt: energy-kcal_100g / energy-kcal_100ml
   let kcal100 = n["energy-kcal_100g"];
   if (!Number.isFinite(Number(kcal100))) kcal100 = n["energy-kcal_100ml"];
   kcal100 = Number(kcal100);
-
   if (Number.isFinite(kcal100)) return { kcal100, basis: "100" };
 
-  // fallback: energy_100g (kJ) -> kcal
   let kj100 = n["energy_100g"];
   if (!Number.isFinite(Number(kj100))) kj100 = n["energy_100ml"];
   kj100 = Number(kj100);
   if (Number.isFinite(kj100)) {
-    // 1 kcal = 4.184 kJ
     return { kcal100: kj100 / 4.184, basis: "100(kJ->kcal)" };
   }
 
@@ -211,7 +204,6 @@ function getKcalPerServing(product) {
   kcalServing = Number(kcalServing);
   if (Number.isFinite(kcalServing)) return { kcalServing, basis: "serving" };
 
-  // fallback: energy_serving (kJ)
   let kjServing = n["energy_serving"];
   kjServing = Number(kjServing);
   if (Number.isFinite(kjServing)) return { kcalServing: kjServing / 4.184, basis: "serving(kJ->kcal)" };
@@ -219,20 +211,18 @@ function getKcalPerServing(product) {
   return { kcalServing: null, basis: null };
 }
 
+/* ====== OFF Cache ====== */
 function offCacheGet(query) {
   const q = query.toLowerCase();
   const entry = state.offCache?.[q];
   if (!entry) return null;
-  // 7 Tage Cache
   if (Date.now() - entry.ts > 7 * 24 * 3600 * 1000) return null;
   return entry.items || null;
 }
-
 function offCacheSet(query, items) {
   const q = query.toLowerCase();
   if (!state.offCache) state.offCache = {};
   state.offCache[q] = { ts: Date.now(), items };
-  // Cache begrenzen (max 30 keys)
   const keys = Object.keys(state.offCache);
   if (keys.length > 30) {
     keys.sort((a,b) => (state.offCache[a].ts - state.offCache[b].ts));
@@ -245,7 +235,6 @@ async function fetchOFFSearch(query) {
   const q = normalizeText(query);
   if (q.length < 2) return [];
 
-  // Cache zuerst
   const cached = offCacheGet(q);
   if (cached) return cached;
 
@@ -267,7 +256,7 @@ async function fetchOFFSearch(query) {
   ].join(","));
 
   const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 6000);
+  const t = setTimeout(() => controller.abort(), 6500);
 
   try {
     const res = await fetch(url.toString(), { signal: controller.signal });
@@ -307,6 +296,15 @@ let selectedProduct = null;
 let searchDebounce = null;
 let lastSearchText = "";
 
+function escapeHtml(s) {
+  return (s || "").toString()
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 function showSuggest(items) {
   const box = $("suggestBox");
   box.innerHTML = "";
@@ -320,6 +318,7 @@ function showSuggest(items) {
       : Number.isFinite(it.kcal100)
         ? `${Math.round(it.kcal100)} kcal/100`
         : "kcal ?";
+
     const sub = [
       it.brand ? it.brand : null,
       it.serving_size ? `Portion: ${it.serving_size}` : null,
@@ -354,20 +353,9 @@ function setSearchStatus(txt) {
   $("searchStatus").textContent = txt || "";
 }
 
-function escapeHtml(s) {
-  return (s || "").toString()
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
 async function handleFoodTyping() {
   const text = normalizeText($("foodText").value);
   lastSearchText = text;
-
-  // Wenn User weiter tippt, Auswahl zurücksetzen
   selectedProduct = null;
 
   if (!text || text.length < 2) {
@@ -388,8 +376,6 @@ async function handleFoodTyping() {
 
   try {
     const items = await fetchOFFSearch(text);
-
-    // Falls User inzwischen etwas anderes eingetippt hat → ignore
     if (lastSearchText !== text) return;
 
     suggestItems = items.slice(0, 8);
@@ -401,7 +387,6 @@ async function handleFoodTyping() {
       hideSuggest();
     }
   } catch {
-    // OFF kann gelegentlich blocken/Timeout – dann einfach offline fallback
     if (lastSearchText !== text) return;
     setSearchStatus("Fehler");
     hideSuggest();
@@ -410,10 +395,6 @@ async function handleFoodTyping() {
 
 /* ====== Kcal aus ausgewähltem Produkt berechnen ====== */
 function computeKcalFromProduct(product, qty, unit) {
-  // Priorität:
-  // 1) wenn unit=portion und kcalServing existiert -> qty * serving
-  // 2) wenn unit=g/ml und kcal100 existiert -> qty/100 * kcal100
-  // 3) wenn unit=portion und serving_size parsebar und kcal100 existiert -> servinggramm * kcal100/100
   const p = product;
 
   if (unit === "portion" && Number.isFinite(p.kcalServing)) {
@@ -421,7 +402,6 @@ function computeKcalFromProduct(product, qty, unit) {
   }
 
   if ((unit === "g" || unit === "ml") && Number.isFinite(p.kcal100)) {
-    // ml ~ g (Annahme)
     const kcal = (qty / 100) * p.kcal100;
     return { kcal: Math.round(kcal), note: "OpenFoodFacts (pro 100)." };
   }
@@ -435,8 +415,7 @@ function computeKcalFromProduct(product, qty, unit) {
     }
   }
 
-  // Fallback auf Offline-Schätzung
-  return { kcal: null, note: "Keine Nährwerte gefunden – nutze Offline-Schätzung." };
+  return { kcal: null, note: "Keine passenden Nährwerte gefunden – nutze Offline-Schätzung." };
 }
 
 /* ====== Tipps ====== */
@@ -555,6 +534,159 @@ function drawWeightChart() {
   ctx.fillText(fmtKg(minW), padL, padT + h);
 }
 
+/* ====== Barcode Scanner (ZXing) ====== */
+let zxingLoaded = false;
+let codeReader = null;
+
+async function loadZXing() {
+  if (zxingLoaded && window.ZXing) return;
+  await new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/@zxing/library@latest";
+    s.onload = () => res();
+    s.onerror = () => rej(new Error("ZXing load failed"));
+    document.head.appendChild(s);
+  });
+  zxingLoaded = true;
+}
+
+function openScannerUI() {
+  const wrap = $("scannerWrap");
+  wrap.style.display = "flex";
+  wrap.setAttribute("aria-hidden", "false");
+  $("scannerHint").textContent = "Halte den Barcode ruhig in die Kamera.";
+}
+
+function closeScannerUI() {
+  const wrap = $("scannerWrap");
+  wrap.style.display = "none";
+  wrap.setAttribute("aria-hidden", "true");
+}
+
+async function startScanner() {
+  if (!isOnline()) {
+    $("foodInfo").textContent = "Barcode-Scan braucht Internet (OpenFoodFacts).";
+    return;
+  }
+  if (!window.isSecureContext) {
+    $("foodInfo").textContent = "Barcode/Kamera braucht HTTPS (z.B. GitHub Pages/Netlify).";
+    return;
+  }
+
+  try {
+    await loadZXing();
+  } catch {
+    $("foodInfo").textContent = "Scanner konnte nicht geladen werden (Netz/Blocker).";
+    return;
+  }
+
+  openScannerUI();
+
+  try {
+    codeReader = new ZXing.BrowserMultiFormatReader();
+    const video = $("video");
+
+    // decodeOnceFromVideoDevice öffnet Kamera und wartet auf 1 Treffer
+    const result = await codeReader.decodeOnceFromVideoDevice(null, video);
+    const code = (result && result.text) ? result.text.trim() : "";
+
+    stopScanner();
+
+    if (!code) {
+      $("foodInfo").textContent = "Kein Barcode erkannt.";
+      return;
+    }
+
+    await fetchProductByBarcode(code);
+  } catch (e) {
+    stopScanner();
+    $("foodInfo").textContent = "Scanner abgebrochen oder kein Barcode erkannt.";
+  }
+}
+
+function stopScanner() {
+  try {
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
+    }
+  } catch {}
+  closeScannerUI();
+}
+
+async function fetchProductByBarcode(barcode) {
+  try {
+    $("foodInfo").textContent = `Lade Produkt (Barcode ${barcode})…`;
+
+    const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+
+    if (data.status !== 1 || !data.product) {
+      $("foodInfo").textContent = "Produkt nicht gefunden (OpenFoodFacts).";
+      return;
+    }
+
+    const p = data.product;
+
+    // kcal pro 100g/100ml
+    const n = p.nutriments || {};
+    let kcal100 = n["energy-kcal_100g"];
+    if (!Number.isFinite(Number(kcal100))) kcal100 = n["energy-kcal_100ml"];
+    kcal100 = Number(kcal100);
+
+    if (!Number.isFinite(kcal100)) {
+      // fallback kJ -> kcal
+      let kj100 = n["energy_100g"];
+      if (!Number.isFinite(Number(kj100))) kj100 = n["energy_100ml"];
+      kj100 = Number(kj100);
+      if (Number.isFinite(kj100)) kcal100 = kj100 / 4.184;
+    }
+
+    // kcal pro portion
+    let kcalServing = Number(n["energy-kcal_serving"]);
+    if (!Number.isFinite(kcalServing)) {
+      const kjServing = Number(n["energy_serving"]);
+      if (Number.isFinite(kjServing)) kcalServing = kjServing / 4.184;
+      else kcalServing = null;
+    }
+
+    const name = (p.product_name || p.product_name_de || "Produkt").trim();
+    const brand = (p.brands || "").split(",")[0].trim();
+    const serving_size = p.serving_size || "";
+
+    // selectedProduct setzen wie bei Vorschlägen
+    selectedProduct = {
+      id: p.code || barcode,
+      name,
+      brand,
+      serving_size,
+      kcal100: Number.isFinite(kcal100) ? kcal100 : null,
+      kcalServing: Number.isFinite(kcalServing) ? kcalServing : null,
+      nutrition_grade: p.nutrition_grades || null,
+      raw: p
+    };
+
+    // UI füllen
+    $("foodText").value = brand ? `${name} (${brand})` : name;
+
+    // Default: 100g, wenn kcal100 da; sonst Portion, wenn kcalServing da
+    if (Number.isFinite(selectedProduct.kcal100)) {
+      $("foodUnit").value = "g";
+      $("foodQty").value = "100";
+    } else if (Number.isFinite(selectedProduct.kcalServing)) {
+      $("foodUnit").value = "portion";
+      $("foodQty").value = "1";
+    }
+
+    hideSuggest();
+    setSearchStatus("Online");
+    $("foodInfo").textContent = "Produkt per Barcode geladen (OpenFoodFacts). Jetzt Menge prüfen und „Eintragen“ drücken.";
+  } catch {
+    $("foodInfo").textContent = "Fehler beim Laden des Produkts (OpenFoodFacts).";
+  }
+}
+
 /* ====== Render ====== */
 function render() {
   const dNow = new Date();
@@ -653,7 +785,7 @@ function render() {
 /* ====== Actions ====== */
 function addFood() {
   const name = $("foodText").value.trim();
-  const qty = Number($("foodQty").value);
+  const qty = Number(String($("foodQty").value).replace(",", "."));
   const unit = $("foodUnit").value;
 
   if (!name) {
@@ -670,7 +802,6 @@ function addFood() {
   let source = "Offline";
   let productData = null;
 
-  // Wenn ein Produkt ausgewählt ist, nutzen wir es
   if (selectedProduct) {
     const fromProd = computeKcalFromProduct(selectedProduct, qty, unit);
     if (Number.isFinite(fromProd.kcal)) {
@@ -686,15 +817,12 @@ function addFood() {
         kcalServing: selectedProduct.kcalServing
       };
     } else {
-      // fallback offline
       const off = estimateKcalOffline(name, qty, unit);
       kcal = off.kcal;
       note = (fromProd.note ? fromProd.note + " " : "") + (off.note || "");
       source = "Offline";
     }
   } else {
-    // Keine Auswahl: wenn online vorhanden ist, kann es trotzdem sein,
-    // dass der User direkt einträgt – wir schätzen offline (schnell & stabil).
     const off = estimateKcalOffline(name, qty, unit);
     kcal = off.kcal;
     note = off.note || "";
@@ -806,7 +934,7 @@ function resetAll() {
 function goPrevDay() { setSelectedKey(addDays(selectedKey, -1)); }
 function goNextDay() {
   const next = addDays(selectedKey, 1);
-  if (fromKey(next) > new Date()) return; // nicht in Zukunft
+  if (fromKey(next) > new Date()) return;
   setSelectedKey(next);
 }
 function goToday() { setSelectedKey(todayKey()); }
@@ -849,6 +977,14 @@ document.addEventListener("click", (e) => {
 // Online/Offline Status
 window.addEventListener("online", () => setSearchStatus("Online"));
 window.addEventListener("offline", () => { setSearchStatus("Offline"); hideSuggest(); });
+
+// Barcode Scanner Buttons
+$("scanBtn").addEventListener("click", startScanner);
+$("closeScannerBtn").addEventListener("click", stopScanner);
+$("scannerWrap").addEventListener("click", (e) => {
+  // Klick auf den dunklen Hintergrund schließt
+  if (e.target === $("scannerWrap")) stopScanner();
+});
 
 /* ====== Start ====== */
 $("dayPicker").value = selectedKey;

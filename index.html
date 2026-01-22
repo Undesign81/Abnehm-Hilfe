@@ -119,6 +119,8 @@
             </div>
           </div>
 
+          <button class="btn secondary" id="scanBtn">📷 Barcode scannen</button>
+
           <div class="field">
             <label>Menge</label>
             <div class="inline">
@@ -227,6 +229,20 @@
     <footer class="foot">
       Offline-PWA • Daten bleiben auf deinem iPhone
     </footer>
+  </div>
+
+  <!-- Scanner Overlay -->
+  <div class="scannerWrap" id="scannerWrap" aria-hidden="true">
+    <div class="scannerCard">
+      <div class="scannerTop">
+        <div class="scannerTitle">📷 Barcode scannen</div>
+        <button class="iconBtn" id="closeScannerBtn" aria-label="Scanner schließen">✕</button>
+      </div>
+      <video id="video" playsinline></video>
+      <div class="scannerHint" id="scannerHint">
+        Halte den Barcode ruhig in die Kamera.
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
