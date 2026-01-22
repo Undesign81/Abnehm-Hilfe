@@ -1,4 +1,4 @@
-const CACHE_NAME = "abnehm-pwa-v2";
+const CACHE_NAME = "abnehm-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,9 +26,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   event.respondWith(
-    caches.match(req).then(cached => {
-      if (cached) return cached;
-      return fetch(req).catch(() => caches.match("./index.html"));
-    })
+    caches.match(req).then(cached => cached || fetch(req).catch(() => caches.match("./index.html")))
   );
 });

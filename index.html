@@ -46,7 +46,7 @@
 
       <section class="divider"></section>
 
-      <!-- Überblick (für den ausgewählten Tag!) -->
+      <!-- Überblick -->
       <section class="row">
         <div class="pill">
           <div class="pillLabel">Kalorienziel</div>
@@ -105,7 +105,18 @@
 
           <div class="field">
             <label>Lebensmittel (Text)</label>
-            <input id="foodText" type="text" placeholder="z.B. Döner, Hamburger, Cola 0,5l" autocomplete="off">
+
+            <div class="searchWrap">
+              <input id="foodText" type="text" placeholder="z.B. Döner, Hamburger, Coca-Cola" autocomplete="off">
+              <div class="searchStatus" id="searchStatus"></div>
+
+              <!-- Vorschläge (OpenFoodFacts) -->
+              <div class="suggest" id="suggestBox" aria-label="Suchvorschläge"></div>
+            </div>
+
+            <div class="hint">
+              Online: OpenFoodFacts Vorschläge. Offline: App schätzt (kleine Offline-Liste).
+            </div>
           </div>
 
           <div class="field">
@@ -119,7 +130,7 @@
               </select>
             </div>
             <div class="hint">
-              Tipp: Bei „Döner“ → Portion(en). Bei „Reis“ → Gramm. Bei „Cola“ → ml.
+              Tipp: Döner → Portion(en), Reis → Gramm, Cola → ml.
             </div>
           </div>
 

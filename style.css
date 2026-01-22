@@ -1,7 +1,5 @@
 :root{
   --bg: #0b0f17;
-  --card: rgba(255,255,255,0.06);
-  --card2: rgba(255,255,255,0.08);
   --text: #e7eaf0;
   --muted: rgba(231,234,240,0.65);
   --border: rgba(255,255,255,0.12);
@@ -41,16 +39,8 @@ body{
   padding: 6px 2px;
 }
 
-.title{
-  font-size: 20px;
-  font-weight: 750;
-  letter-spacing: 0.2px;
-}
-.subtitle{
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 2px;
-}
+.title{ font-size: 20px; font-weight: 750; letter-spacing: 0.2px; }
+.subtitle{ font-size: 13px; color: var(--muted); margin-top: 2px; }
 
 .iconBtn{
   height: 44px;
@@ -75,7 +65,7 @@ body{
   padding: 14px;
 }
 
-/* ===== Tagesnavigation ===== */
+/* Tagesnavigation */
 .dayNav{
   display:grid;
   grid-template-columns: 52px 1fr 52px;
@@ -86,7 +76,6 @@ body{
   background: rgba(255,255,255,0.05);
   padding: 10px;
 }
-
 .navBtn{
   height: 46px;
   width: 46px;
@@ -98,25 +87,9 @@ body{
   cursor:pointer;
 }
 .navBtn:active{ transform: scale(0.99); }
-
-.dayNavCenter{
-  display:flex;
-  flex-direction:column;
-  gap: 4px;
-  align-items:center;
-  text-align:center;
-}
-.dayTitle{
-  font-weight: 850;
-  letter-spacing: 0.2px;
-}
-.daySub{
-  display:flex;
-  align-items:center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 12px;
-}
+.dayNavCenter{ display:flex; flex-direction:column; gap: 4px; align-items:center; text-align:center; }
+.dayTitle{ font-weight: 850; letter-spacing: 0.2px; }
+.daySub{ display:flex; align-items:center; gap: 10px; color: var(--muted); font-size: 12px; }
 .chip{
   height: 28px;
   padding: 0 10px;
@@ -136,17 +109,9 @@ body{
   gap: 10px;
   align-items:center;
 }
-.smallLabel{
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-}
+.smallLabel{ font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-.row{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-}
+.row{ display:flex; gap:10px; flex-wrap:wrap; }
 
 .pill{
   flex: 1;
@@ -159,20 +124,10 @@ body{
 .pillLabel{ font-size: 12px; color: var(--muted); }
 .pillValue{ font-size: 20px; font-weight: 800; margin-top: 6px; }
 
-.divider{
-  height:1px;
-  background: var(--border);
-  margin: 14px 0;
-}
+.divider{ height:1px; background: var(--border); margin: 14px 0; }
 
-.grid2{
-  display:grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-@media (min-width: 720px){
-  .grid2{ grid-template-columns: 1fr 1fr; }
-}
+.grid2{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 720px){ .grid2{ grid-template-columns: 1fr 1fr; } }
 
 .panel{
   border: 1px solid var(--border);
@@ -181,19 +136,11 @@ body{
   padding: 12px;
 }
 
-.panelTitle{
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  margin-bottom: 10px;
-}
+.panelTitle{ font-weight: 800; letter-spacing: 0.2px; margin-bottom: 10px; }
 
 .field{ margin-bottom: 10px; }
-label{
-  display:block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
+label{ display:block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
 input, select{
   width:100%;
   height: 46px;
@@ -206,18 +153,11 @@ input, select{
 }
 input::placeholder{ color: rgba(231,234,240,0.40); }
 
-.inline{
-  display:flex;
-  gap:10px;
-}
+.inline{ display:flex; gap:10px; }
 .inline input{ flex: 1; }
 .inline select{ width: 170px; }
 
-.hint{
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 6px;
-}
+.hint{ font-size: 12px; color: var(--muted); margin-top: 6px; }
 
 .btn{
   width:100%;
@@ -230,25 +170,11 @@ input::placeholder{ color: rgba(231,234,240,0.40); }
   cursor:pointer;
 }
 .btn:active{ transform: scale(0.99); }
+.btn.secondary{ border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); }
 
-.btn.secondary{
-  border-color: rgba(255,255,255,0.18);
-  background: rgba(255,255,255,0.06);
-}
+.miniNote{ font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 16px; }
 
-.miniNote{
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 8px;
-  min-height: 16px;
-}
-
-.list{
-  display:flex;
-  flex-direction:column;
-  gap: 8px;
-}
-
+.list{ display:flex; flex-direction:column; gap: 8px; }
 .item{
   display:flex;
   align-items:center;
@@ -259,22 +185,11 @@ input::placeholder{ color: rgba(231,234,240,0.40); }
   background: rgba(255,255,255,0.05);
   padding: 10px 10px;
 }
-.itemLeft{
-  display:flex;
-  flex-direction:column;
-  gap: 2px;
-}
+.itemLeft{ display:flex; flex-direction:column; gap: 2px; }
 .itemName{ font-weight: 750; }
 .itemMeta{ font-size: 12px; color: var(--muted); }
-
-.itemRight{
-  display:flex;
-  align-items:center;
-  gap: 10px;
-}
-.kcal{
-  font-weight: 900;
-}
+.itemRight{ display:flex; align-items:center; gap: 10px; }
+.kcal{ font-weight: 900; }
 .del{
   height: 36px;
   width: 36px;
@@ -284,12 +199,7 @@ input::placeholder{ color: rgba(231,234,240,0.40); }
   color: var(--text);
   cursor:pointer;
 }
-
-.empty{
-  color: var(--muted);
-  font-size: 13px;
-  padding: 6px 2px;
-}
+.empty{ color: var(--muted); font-size: 13px; padding: 6px 2px; }
 
 .tip{
   font-size: 14px;
@@ -318,10 +228,7 @@ input::placeholder{ color: rgba(231,234,240,0.40); }
   gap: 10px;
   margin-bottom: 10px;
 }
-.chartMeta{
-  font-size: 12px;
-  color: var(--muted);
-}
+.chartMeta{ font-size: 12px; color: var(--muted); }
 canvas{
   width: 100%;
   height: 240px;
@@ -329,3 +236,43 @@ canvas{
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(0,0,0,0.18);
 }
+
+/* ===== OpenFoodFacts Suggestions ===== */
+.searchWrap{ position: relative; }
+.searchStatus{
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  font-size: 12px;
+  color: rgba(231,234,240,0.55);
+  pointer-events: none;
+}
+.suggest{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  z-index: 50;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  background: rgba(10,14,22,0.98);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+  overflow: hidden;
+  display: none;
+}
+.sItem{
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+}
+.sItem:last-child{ border-bottom: none; }
+.sTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+}
+.sName{ font-weight: 800; font-size: 13px; }
+.sKcal{ font-weight: 900; font-size: 13px; color: rgba(94,234,212,0.95); }
+.sSub{ font-size: 12px; color: rgba(231,234,240,0.62); margin-top: 3px; }
+.sItem:active{ transform: scale(0.995); }
